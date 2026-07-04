@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive, responsive recipe card for a Decadent Double Chocolate Cake with active step guidance, cooking timer, and print formatting.">
+  <title>Decadent Double Chocolate Cake | Interactive Recipe Card</title>
+  
+  <!-- Premium Google Fonts pairing: Playfair Display (Serif) & Outfit (Sans-Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Decorative blur blobs for premium depth -->
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <main class="recipe-container">
+    <article class="recipe-card">
+      
+      <!-- 1. Recipe Title & Badges Section -->
+      <header class="recipe-header">
+        <div class="recipe-title-container">
+          <h1 class="recipe-title">Decadent Double Chocolate Cake</h1>
+          <p class="recipe-description">
+            A rich, moist, and deeply chocolatey masterpiece. This classic recipe delivers two layers of tender chocolate cake covered in glossy chocolate ganache—perfect for celebrations or late-night cravings.
+          </p>
+          
+          <!-- Badges displayed clearly near the title -->
+          <div class="recipe-meta-badges">
+            <span class="badge badge-prep" title="Preparation Time">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Prep: 45 Min</span>
+            </span>
+            <span class="badge badge-servings" title="Serving Size">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Serves: 12</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. Image of the Dish (properly cropped & sized) -->
+      <section class="recipe-image-section">
+        <div class="image-wrapper">
+          <img src="images/dish.jpg" alt="Decadent double chocolate cake decorated with rich chocolate ganache drips and fresh berries" class="recipe-image">
+          <div class="image-overlay"></div>
+        </div>
+      </section>
+
+      <!-- Core Recipe Actions Panel (Show Ingredients, Start Cooking, Print) -->
+      <section class="actions-panel" aria-label="Recipe actions">
+        <button id="toggle-ingredients-btn" class="btn btn-primary" aria-expanded="false" aria-controls="ingredients-section">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span id="toggle-ingredients-text">Show Ingredients</span>
+        </button>
+        
+        <button id="start-cooking-btn" class="btn btn-accent">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Start Cooking</span>
+        </button>
+
+        <button id="print-recipe-btn" class="btn btn-secondary" aria-label="Print Recipe">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print Recipe</span>
+        </button>
+      </section>
+
+      <!-- Cooking Progress & Timer Widget (Hidden by default, activated during cooking flow) -->
+      <section class="cooking-widget-panel" id="cooking-panel" aria-label="Cooking Progress and Timer">
+        <div class="widget-header">
+          <h2 class="widget-title">Guided Cooking Mode</h2>
+          <button id="exit-cooking-btn" class="btn-text-icon btn-secondary" aria-label="Exit Guided Cooking Mode">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Exit</span>
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+          <div class="progress-bar-wrapper">
+            <div id="cooking-progress-bar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+          </div>
+          <div class="progress-labels">
+            <span id="progress-text">Step 0 of 6 (0%)</span>
+          </div>
+        </div>
+
+        <!-- Live Timer Display -->
+        <div class="timer-card">
+          <div class="timer-info">
+            <span class="timer-label">Cooking Timer</span>
+            <div id="timer-display" class="timer-digits">45:00</div>
+          </div>
+          <div class="timer-controls">
+            <button id="timer-toggle-btn" class="btn-timer" aria-label="Start Timer">
+              <svg class="icon icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <svg class="icon icon-pause hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+              <span id="timer-toggle-text">Start</span>
+            </button>
+            <button id="timer-reset-btn" class="btn-timer-secondary" aria-label="Reset Timer">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Columns: Ingredients and Instructions -->
+      <div class="recipe-body">
+        <div class="recipe-details-grid">
+          
+          <!-- 3. Ingredients List Section (Collapsible) -->
+          <section id="ingredients-section" class="ingredients-panel collapsed" aria-label="Ingredients List" aria-hidden="true">
+            <h2 class="section-title">Ingredients</h2>
+            
+            <div class="ingredients-content">
+              <div class="ingredient-category">
+                <h3>Dry Ingredients</h3>
+                <ul class="ingredients-list">
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">2 cups (250g)</strong> all-purpose flour</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">2 cups (400g)</strong> granulated sugar</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">¾ cup (75g)</strong> unsweetened cocoa powder</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">2 tsp</strong> baking powder</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">1½ tsp</strong> baking soda</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">1 tsp</strong> salt</span>
+                    </label>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="ingredient-category">
+                <h3>Wet & Warm Ingredients</h3>
+                <ul class="ingredients-list">
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">2 large</strong> eggs <span class="note">(room temperature)</span></span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">1 cup (240ml)</strong> whole milk</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">½ cup (120ml)</strong> vegetable oil</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">2 tsp</strong> pure vanilla extract</span>
+                    </label>
+                  </li>
+                  <li class="ingredient-item">
+                    <label class="checkbox-container">
+                      <input type="checkbox">
+                      <span class="custom-checkbox"></span>
+                      <span class="ingredient-text"><strong class="amount">1 cup (240ml)</strong> boiling water <span class="note">(or hot coffee)</span></span>
+                    </label>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Baker's Guide & Recipe Secrets Panel -->
+          <section class="bakers-guide-panel" aria-label="Baker's Secrets and Guides">
+            <h2 class="section-title">Baker's Guide & Secrets</h2>
+            
+            <div class="guide-content">
+              <div class="guide-card">
+                <h3>The Chemistry of "Blooming" Cocoa</h3>
+                <p>
+                  This recipe calls for stirring boiling water or hot coffee directly into the chocolate batter. This process is called <strong>blooming</strong>. By hot-steeping the cocoa powder, we dissolve the solid cocoa particles quickly, opening up their cell structures and releasing flavor compounds that are normally locked away. This results in an incredibly deep, rich chocolate profile, while simultaneously thinning out the batter to limit gluten formation for a tender, moist crumb.
+                </p>
+              </div>
+
+              <div class="guide-card">
+                <h3>Pro Tips for Flawless Baking</h3>
+                <ul class="guide-list">
+                  <li>
+                    <strong>Spoon and Level your Flour:</strong> Never scoop flour directly with a measuring cup. This packs the flour down, introducing up to 20% extra starch, which makes cakes dry and dense. Instead, spoon the flour gently into your measuring cup and sweep it flat using the back of a butter knife.
+                  </li>
+                  <li>
+                    <strong>Emulsify Room Temperature Ingredients:</strong> Warm eggs and milk are essential. Cold liquids block fats (like oil or chocolate fats) from emulsifying correctly. When ingredients are at room temp, they combine into a smooth batter that traps microscopic air pockets, improving the cake's rise and overall lightness.
+                  </li>
+                  <li>
+                    <strong>The Toothpick Rule:</strong> Bake times vary depending on your oven's calibration. Check the cake at 30 minutes by inserting a toothpick in the center. If it comes out with wet batter, keep baking. If it comes out completely dry or with a few tiny, moist crumbs, remove it immediately—over-baking dries out the crumb.
+                  </li>
+                </ul>
+              </div>
+
+              <div class="guide-card">
+                <h3>Flavors & Recipe Variations</h3>
+                <ul class="guide-list">
+                  <li>
+                    <strong>Espresso Infusion:</strong> Sub boiling hot, dark roast coffee for the hot water. Coffee contains bitter elements that enhance the flavor receptors on your tongue, amplifying the natural cocoa notes without leaving any distinct coffee taste.
+                  </li>
+                  <li>
+                    <strong>Gluten-Free Alternative:</strong> Substitute the all-purpose flour with a high-quality 1-to-1 gluten-free baking blend that contains xanthan gum. Let the batter rest for 10 minutes in the pans before baking to hydrate the alternative starches.
+                  </li>
+                </ul>
+              </div>
+
+              <div class="guide-card">
+                <h3>Make-Ahead, Frosting & Storage</h3>
+                <p>
+                  <strong>Unfrosted Layers:</strong> Let layers cool completely, wrap tightly in multiple layers of plastic wrap, and store at room temperature for up to 48 hours. Alternatively, freeze them for up to 3 months. Frosting semi-frozen layers makes applying crumb coats significantly easier!
+                </p>
+                <p class="guide-paragraph-spacing">
+                  <strong>Frosted Cake:</strong> Keep in an airtight cake carrier or under a dome. The cake keeps at room temperature for up to 2 days, or refrigerated for up to 5 days. For the best flavor experience, always bring refrigerated cake slices to room temperature before serving to allow the chocolate fats to soften.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Step-by-Step Instructions Section -->
+          <section class="instructions-panel" aria-label="Cooking Instructions">
+            <h2 class="section-title">Instructions</h2>
+            
+            <!-- Navigation buttons for Guided Cooking (hidden until cooking starts) -->
+            <div id="cooking-navigation" class="cooking-nav-controls hidden">
+              <button id="prev-step-btn" class="btn btn-secondary" disabled>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                <span>Prev Step</span>
+              </button>
+              <button id="next-step-btn" class="btn btn-accent">
+                <span>Next Step</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <ol id="instructions-list" class="instructions-list">
+              <li class="step-item" id="step-1">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <h3>Prep & Preheat</h3>
+                  <p>Preheat your oven to 350°F (175°C). Lightly grease two 9-inch round cake pans and line the bottoms with parchment paper to ensure easy removal later.</p>
+                </div>
+              </li>
+              <li class="step-item" id="step-2">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <h3>Whisk Dry Ingredients</h3>
+                  <p>In a large mixing bowl, sift together the flour, sugar, cocoa powder, baking powder, baking soda, and salt. Whisk vigorously until the mixture is uniform and free of clumps.</p>
+                </div>
+              </li>
+              <li class="step-item" id="step-3">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <h3>Mix Wet Ingredients</h3>
+                  <p>Add the eggs, milk, vegetable oil, and vanilla extract to the bowl with dry ingredients. Beat on medium speed with an electric mixer for 2 minutes, or whisk by hand until the batter is smooth and slightly thickened.</p>
+                </div>
+              </li>
+              <li class="step-item" id="step-4">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <h3>Bloom the Cocoa</h3>
+                  <p>Carefully stir in the boiling water (or hot coffee) by hand. The batter will be very thin and liquid-like. This is expected—the hot liquid blooms the cocoa powder for a deeper chocolate flavor and creates an ultra-moist crumb.</p>
+                </div>
+              </li>
+              <li class="step-item" id="step-5">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                  <h3>Bake to Perfection</h3>
+                  <p>Pour the batter evenly into the prepared cake pans. Bake in the preheated oven for 30 to 35 minutes, or until a toothpick or wooden skewer inserted into the center of the cakes comes out clean.</p>
+                </div>
+              </li>
+              <li class="step-item" id="step-6">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                  <h3>Cool and Invert</h3>
+                  <p>Remove from the oven and let cool in the pans for 10 minutes. Run a butter knife around the edges, then carefully invert the cakes onto wire racks to cool completely before frosting with chocolate buttercream or ganache.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- Celebratory Modal/Toast when cooking completed -->
+      <div id="congrats-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+          <div class="modal-emoji">🎉🎂</div>
+          <h2 id="modal-title" class="modal-title">Happy Baking!</h2>
+          <p class="modal-text">You've completed all the steps for this Decadent Double Chocolate Cake. Time to let it cool, frost it, and enjoy your masterpiece!</p>
+          <button id="close-modal-btn" class="btn btn-accent">Done</button>
+        </div>
+      </div>
+
+      <!-- Footer with required branding element -->
+      <footer class="recipe-footer">
+        <p class="branding-signature">Built By Saranaeswar</p>
+      </footer>
+
+    </article>
+  </main>
+
+  <!-- Script link -->
+  <script src="script.js"></script>
+</body>
+</html>
